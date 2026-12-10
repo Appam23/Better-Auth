@@ -2,8 +2,10 @@
   import { authClient } from "../lib/auth-client.js";
 
   const session = authClient.useSession();
-  const backendUrl =
-    import.meta.env.PUBLIC_BACKEND_URL || "http://localhost:3000/api";
+  const backendUrl = import.meta.env.SSR
+    ? import.meta.env.PUBLIC_BACKEND_URL || "http://localhost:3000/api"
+    : import.meta.env.PUBLIC_BACKEND_URL ||
+      (import.meta.env.DEV ? "http://localhost:3000/api" : "/api");
   let notes = $state([]);
   let newNote = $state("");
   let loading = $state(false);

@@ -47,3 +47,34 @@ The client is an Astro/Svelte app. The Express server uses MongoDB for applicati
 - Backend health check: http://localhost:3000/health
 - Visit Notes while signed in, create a note, then refresh to verify persistence.
 - Notes are private to the authenticated user. Older notes without an owner remain in MongoDB but are not shown to users.
+
+## Deploy to Render on one origin
+
+Deploy one Render Web Service from the repository root so the frontend and API
+share a host and Better Auth session cookies work in the browser.
+
+- Root Directory: leave blank
+- Build Command:
+
+  ```bash
+  cd client && pnpm install --frozen-lockfile && pnpm build && cd ../server && pnpm install --frozen-lockfile
+  ```
+
+- Start Command:
+
+  ```bash
+  cd server && pnpm start
+  ```
+
+Set these environment variables on the Render service:
+
+- `DATABASE_URL`: MongoDB connection string
+- `DATABASE_NAME`: `better_auth`
+- `BETTER_AUTH_SECRET`: a unique random secret of at least 32 characters
+- `BETTER_AUTH_URL`: the Render service's public URL
+- `CLIENT_URL`: the same Render service URL
+
+The client uses same-origin `/api` requests in production unless
+`PUBLIC_BACKEND_URL` is explicitly set. Do not set it to the old separate
+backend URL for this deployment. The service serves the frontend from
+`client/dist` after the build.

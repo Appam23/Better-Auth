@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
+import { fileURLToPath } from "node:url";
 
 import { initializeDatabase, closeDatabase, getDatabase } from "./database.js";
 import { createAuth } from "./auth.js";
@@ -8,6 +9,7 @@ import { createAuth } from "./auth.js";
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CLIENT_ORIGIN = process.env.CLIENT_URL || "http://localhost:4322";
+const CLIENT_DIST = fileURLToPath(new URL("../client/dist/", import.meta.url));
 
 // Initialize database before starting server
 await initializeDatabase();
@@ -93,6 +95,8 @@ app.post("/api/notes", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to create note" });
   }
 });
+
+app.use(express.static(CLIENT_DIST));
 
 const server = app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
