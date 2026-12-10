@@ -5,7 +5,9 @@
   const backendUrl = import.meta.env.SSR
     ? import.meta.env.PUBLIC_BACKEND_URL || "http://localhost:3000/api"
     : import.meta.env.PUBLIC_BACKEND_URL ||
-      (import.meta.env.DEV ? "http://localhost:3000/api" : "/api");
+      (import.meta.env.DEV
+        ? "http://localhost:3000/api"
+        : `${window.location.origin}/api`);
   let notes = $state([]);
   let newNote = $state("");
   let loading = $state(false);
